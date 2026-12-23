@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lumina Admin</title>
+<style>
+:root{--bg:#0b0a1c;--c:#16143a;--c2:#1e1b4b;--ln:#2d2a66;--tx:#f3f0ff;--mu:#9d98c7;--ok:#3df2b0;--bad:#ff5f7e;--warn:#ffcf5a;--pr:#8b5cff;--cy:#35e0ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;background:#0f0d2b;border:1px solid var(--ln);border-radius:12px;padding:11px 12px;outline:0}
+input:focus,select:focus{border-color:var(--cy)}
+.wrap{max-width:380px;margin:12vh auto;padding:20px}
+.wrap h1{font-size:22px;margin-bottom:16px}
+.wrap input{margin-bottom:10px;direction:ltr;text-align:left}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:6px}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(11,10,28,.95);z-index:5}
+header h1{font-size:17px;flex:1}
+main{max-width:760px;margin:0 auto;padding:12px 12px 60px}
+.tabs{display:flex;gap:8px;margin:4px 0 12px;overflow-x:auto}
+.tabs button,.chip{flex:none;background:var(--c);border:1px solid var(--ln);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.tabs button.on,.chip.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.chip i{font-style:normal;opacity:.8;margin-inline-start:4px}
+.btn{border:0;border-radius:11px;padding:9px 13px;cursor:pointer;font-weight:700;background:var(--pr);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--c2);border:1px solid var(--ln);font-weight:600}
+.btn.ok{background:rgba(61,242,176,.18);color:var(--ok)}
+.btn.bad{background:rgba(255,95,126,.18);color:var(--bad)}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:13px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.mu{color:var(--mu)}small{font-size:12px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--c2)}
+.badge.s0{background:rgba(255,207,90,.18);color:var(--warn)}
+.badge.s1{background:rgba(61,242,176,.18);color:var(--ok)}
+.badge.s2{background:rgba(255,95,126,.18);color:var(--bad)}
+.big{font-size:24px;font-weight:800;direction:ltr}
+.addr{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all;background:#0f0d2b;border:1px solid var(--ln);border-radius:10px;padding:8px;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:20px;direction:ltr;text-align:right}
+.tool{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.kv span:last-child{direction:ltr;text-align:left;word-break:break-all}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--pr),var(--cy));flex:none}
+.urow{cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(3,2,15,.7);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--c);border:1px solid var(--ln);border-radius:22px 22px 0 0;padding:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--c2);border:1px solid var(--ln);padding:10px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+#toast.show{opacity:1}
+.perm{border-color:var(--bad);background:rgba(255,95,126,.1)}
+code{direction:ltr;display:inline-block;background:#0f0d2b;padding:2px 8px;border-radius:8px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div id="login" class="wrap">
+  <h1>🔐 ورود مدیر Lumina</h1>
+  <form id="lf">
+    <input id="em" type="email" placeholder="ایمیل" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="رمز عبور" autocomplete="current-password" required>
+    <button class="btn" style="width:100%;padding:12px" type="submit">ورود</button>
+    <div class="err" id="le"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header><h1>✦ پنل مدیریت Lumina</h1><button class="btn ghost" id="out" type="button">خروج</button></header>
+  <main>
+    <div class="card perm" id="perm" hidden>
+      <b>دسترسی خواندن رد شد.</b>
+      <p class="mu" style="margin:6px 0">شناسهٔ (UID) شما را در Rules به‌جای <code>ADMIN_UID</code> بگذارید و Publish بزنید:</p>
+      <div class="row"><code id="uid"></code><button class="btn ghost" id="cuid" type="button">کپی UID</button></div>
+    </div>
+
+    <div class="tabs">
+      <button class="on" data-t="d" type="button">📊 داشبورد</button>
+      <button data-t="w" type="button">💸 برداشت‌ها</button>
+      <button data-t="u" type="button">👥 کاربران</button>
+    </div>
+
+    <section id="t-d">
+      <div class="grid" id="dg"></div>
+      <h3 style="margin:16px 2px 8px">آخرین عملیات مدیر</h3>
+      <div class="card" id="dl"></div>
+    </section>
+
+    <section id="t-w" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <button class="chip on" data-f="all" type="button">همه<i>0</i></button>
+        <button class="chip" data-f="0" type="button">در انتظار<i>0</i></button>
+        <button class="chip" data-f="1" type="button">پرداخت‌شده<i>0</i></button>
+        <button class="chip" data-f="2" type="button">ردشده<i>0</i></button>
+      </div>
+      <input id="wq" placeholder="جستجو: نام، یوزرنیم، شناسه، آدرس، مبلغ، TX">
+      <div class="tool">
+        <button class="btn ghost" id="cpl" type="button">📋 کپی لیست در انتظار (آدرس و مبلغ)</button>
+        <button class="btn ghost" id="csv" type="button">⬇️ دانلود CSV (فیلتر فعلی)</button>
+      </div>
+      <div id="wl"></div>
+    </section>
+
+    <section id="t-u" hidden>
+      <div class="row" style="margin-bottom:8px">
+        <div class="grow"><input id="uq" placeholder="جستجو: نام، یوزرنیم یا شناسه"></div>
+        <select id="us" style="width:auto"><option value="new">جدیدترین</option><option value="bal">بیشترین موجودی</option><option value="ads">بیشترین تبلیغ</option></select>
+      </div>
+      <p class="mu" id="uc" style="margin-bottom:8px"></p>
+      <div id="ul"></div>
+    </section>
+  </main>
+</div>
+
+<div id="md" class="ov" hidden><div class="sh"><div id="mdc"></div></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getDatabase,ref,onValue,get,push,update,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const cfg={apiKey:"AIzaSyBz8gOt7f4R6Cy8ERcfoxw8qR7Z1MHmfhg",authDomain:"lumenrealbot.firebaseapp.com",databaseURL:"https://lumenrealbot-default-rtdb.firebaseio.com",projectId:"lumenrealbot",appId:"1:521908142738:web:e4903f1e1703626c919c4b"};
+const fb=initializeApp(cfg),auth=getAuth(fb),db=getDatabase(fb);
+
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,c,f)=>{const b=el("button","btn "+(c||""),x);b.type="button";b.onclick=f;return b};
+const ST=["در انتظار","پرداخت‌شده","ردشده"];
+const num=x=>+x||0;
+const money=n=>"$"+(+num(n).toFixed(6));
+const when=t=>t?new Date(t).toLocaleString("fa-IR"):"—";
+const toast=m=>{const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.i);toast.i=setTimeout(()=>e.classList.remove("show"),2200)};
+async function copy(x){try{await navigator.clipboard.writeText(x)}catch(e){const a=document.createElement("textarea");a.value=x;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("کپی شد ✓")}
+
+let WD={},US={},LOG={},FR={},tab="d",flt="all",cur=null,started=false,busy=false;
+const wds=()=>Object.entries(WD).flatMap(([uid,m])=>Object.entries(m||{}).map(([id,r])=>({uid,id,...r}))).sort((a,b)=>num(b.at)-num(a.at));
+const uname=(u,x)=>((u&&u.name)||(x&&x.user)||"—")+((u&&u.username)?" @"+u.username:"");
+const log=(a,uid,d)=>push(ref(db,"adminlog"),JSON.parse(JSON.stringify({at:Date.now(),a,uid:uid||null,d:d||null}))).catch(()=>{});
+async function guard(f){if(busy)return;busy=true;try{await f()}catch(e){toast("خطا: "+(e.code||e.message))}finally{busy=false}}
+
+/* ---------- ورود ---------- */
+$("lf").onsubmit=async e=>{e.preventDefault();$("le").textContent="";try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(err){$("le").textContent="ورود ناموفق: "+(err.code||err.message)}};
+$("out").onclick=()=>signOut(auth).then(()=>location.reload());
+onAuthStateChanged(auth,u=>{$("login").hidden=!!u;$("app").hidden=!u;if(u){$("uid").textContent=u.uid;start()}});
+$("cuid").onclick=()=>copy($("uid").textContent);
+
+function start(){
+  if(started)return;started=true;
+  const deny=()=>{$("perm").hidden=false};
+  onValue(ref(db,"wd"),s=>{WD=s.val()||{};$("perm").hidden=true;draw()},deny);
+  onValue(ref(db,"users"),s=>{US=s.val()||{};draw()},deny);
+  onValue(ref(db,"adminlog"),s=>{LOG=s.val()||{};draw()},()=>{});
+}
+
+/* ---------- تب‌ها ---------- */
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b));["d","w","u"].forEach(k=>$("t-"+k).hidden=k!==tab);draw()});
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw()});
+$("wq").oninput=draw;$("uq").oninput=draw;$("us").onchange=draw;
+
+function draw(){
+  if(!started)return;
+  const w=wds();
+  document.querySelectorAll("[data-f]").forEach(b=>{const f=b.dataset.f;b.classList.toggle("on",f===flt);b.querySelector("i").textContent=w.filter(x=>f==="all"||String(x.status)===f).length});
+  if(tab==="d")drawDash(w);
+  if(tab==="w")drawW(w);
+  if(tab==="u")drawU();
+  if(cur)drawUser();
+}
+
+/* ---------- داشبورد ---------- */
+function drawDash(w){
+  const us=Object.values(US),sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0),by=s=>w.filter(x=>x.status===s);
+  const P=by(0),D=by(1),R=by(2);
+  const items=[["کاربران",us.length],["کاربران فعال",us.filter(u=>u.active).length],["جمع موجودی کاربران (بدهی)",money(sum(us,u=>u.bal))],["برداشت در انتظار",P.length+" • "+money(sum(P,x=>x.amt))],["پرداخت‌شده",D.length+" • "+money(sum(D,x=>x.amt))],["ردشده",R.length],["کل تبلیغ‌های دیده‌شده",sum(us,u=>u.ads)],["جمع درآمد دعوت کاربران",money(sum(us,u=>u.refEarn))]];
+  const g=$("dg");g.innerHTML="";
+  items.forEach(([k,v])=>{const c=el("div","stat");c.append(el("small","mu",k),el("b","",String(v)));g.append(c)});
+  const l=$("dl");l.innerHTML="";
+  const rows=Object.values(LOG).sort((a,b)=>num(b.at)-num(a.at)).slice(0,15);
+  if(!rows.length)l.append(el("p","mu","هنوز عملیاتی ثبت نشده."));
+  rows.forEach(x=>{const r=el("div","kv");r.append(el("span","",when(x.at)+" · "+x.a),el("span","",(x.uid||"")+" "+JSON.stringify(x.d||{})));l.append(r)});
+}
+
+/* ---------- برداشت‌ها ---------- */
+const matchW=x=>{const s=$("wq").value.trim().toLowerCase();if(!s)return true;const u=US[x.uid]||{};return [x.uid,x.addr,u.name,u.username,x.user,x.amt,x.tx].some(v=>String(v==null?"":v).toLowerCase().includes(s))};
+const filtered=w=>w.filter(x=>(flt==="all"||String(x.status)===flt)&&matchW(x));
+function drawW(w){
+  const l=$("wl");l.innerHTML="";
+  const a=filtered(w);
+  if(!a.length)l.append(el("p","mu","موردی نیست."));
+  a.forEach(r=>l.append(wcard(r)));
+}
+function wcard(r){
+  const u=US[r.uid]||{},c=el("div","card");
+  const top=el("div","row"),who=el("div","grow");
+  who.append(el("b","",uname(u,r)),el("br"),el("small","mu",r.uid+" · "+when(r.at)));
+  top.append(who,el("span","badge s"+r.status,ST[r.status]||"؟"));
+  const r2=el("div","row");r2.append(el("div","big",money(r.amt)),btn("کپی مبلغ","ghost",()=>copy(String(r.amt))));
+  const ad=el("div","addr",r.addr||"—");
+  const r3=el("div","acts");
+  r3.append(btn("کپی آدرس","ghost",()=>copy(r.addr)),btn("کپی آدرس و مبلغ","ghost",()=>copy(r.addr+" "+r.amt)),btn("پروفایل کاربر","ghost",()=>openUser(r.uid)));
+  const info=el("small","mu","شبکه: "+(r.net||"BEP20")+" · موجودی فعلی: "+money(u.bal)+" · تبلیغ: "+num(u.ads)+" · "+(u.active?"فعال":"غیرفعال"));
+  c.append(top,r2,ad,r3,info);
+  if(r.status===0){
+    const a=el("div","acts");
+    a.append(btn("✅ پرداخت شد","ok",()=>guard(()=>markPaid(r))),btn("❌ رد و برگشت پول","bad",()=>guard(()=>reject(r))));
+    c.append(a);
+  }
+  if(r.status===1){
+    c.append(el("small","mu","پرداخت: "+when(r.paidAt)));
+    if(r.tx){const t=el("div","row");t.append(el("code","",r.tx),btn("کپی TX","ghost",()=>copy(r.tx)));c.append(t)}
+  }
+  if(r.status===2){
+    c.append(el("small","mu","رد: "+when(r.rejAt)+(r.note?" · "+r.note:"")+" · "+(r.refunded?"پول برگشت داده شد":"⚠️ پول هنوز برنگشته")));
+    if(!r.refunded)c.append(btn("برگرداندن پول به کاربر","bad",()=>guard(()=>refund(r))));
+  }
+  return c;
+}
+async function markPaid(r){
+  const tx=prompt("هش تراکنش (اختیاری):","");if(tx===null)return;
+  let ok=false;
+  await runTransaction(ref(db,`wd/${r.uid}/${r.id}`),v=>{ok=false;if(!v)return v;if(v.status!==0)return;v.status=1;v.paidAt=Date.now();if(tx.trim())v.tx=tx.trim();ok=true;return v});
+  if(ok){log("paid",r.uid,{id:r.id,amt:r.amt,tx:tx.trim()});toast("ثبت شد ✓")}else toast("وضعیت قبلاً تغییر کرده است");
+}
+async function reject(r){
+  const note=prompt("دلیل رد (اختیاری):","");if(note===null)return;
+  let ok=false;
+  await runTransaction(ref(db,`wd/${r.uid}/${r.id}`),v=>{ok=false;if(!v)return v;if(v.status!==0)return;v.status=2;v.refunded=false;v.rejAt=Date.now();if(note.trim())v.note=note.trim();ok=true;return v});
+  if(!ok)return toast("وضعیت قبلاً تغییر کرده است");
+  log("reject",r.uid,{id:r.id,amt:r.amt,note:note.trim()});
+  await refund(r);
+}
+async function refund(r){
+  const cur2=(WD[r.uid]||{})[r.id]||r;
+  if(cur2.refunded===true||cur2.status!==2)return toast("قبلاً برگشت داده شده");
+  const amt=num(r.amt);
+  await runTransaction(ref(db,`users/${r.uid}/bal`),b=>+(num(b)+amt).toFixed(6));
+  await update(ref(db,`wd/${r.uid}/${r.id}`),{refunded:true});
+  log("refund",r.uid,{id:r.id,amt});toast("پول برگشت داده شد ✓");
+}
+$("cpl").onclick=()=>{const t=wds().filter(x=>x.status===0).map(x=>x.addr+" "+x.amt).join("\n");t?copy(t):toast("موردی در انتظار نیست")};
+$("csv").onclick=()=>{
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["id","uid","name","username","amount","address","network","status","date","tx","note"]];
+  filtered(wds()).forEach(x=>{const u=US[x.uid]||{};rows.push([x.id,x.uid,u.name||x.user||"",u.username||"",x.amt,x.addr,x.net||"BEP20",ST[x.status]||x.status,x.at?new Date(x.at).toISOString():"",x.tx||"",x.note||""])});
+  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="withdrawals.csv";a.click();
+};
+
+/* ---------- کاربران ---------- */
+function drawU(){
+  const s=$("uq").value.trim().toLowerCase(),sort=$("us").value;
+  let a=Object.entries(US).map(([id,u])=>({id,...u}));
+  if(s)a=a.filter(u=>[u.id,u.name,u.username].some(v=>String(v||"").toLowerCase().includes(s)));
+  a.sort((x,y)=>sort==="bal"?num(y.bal)-num(x.bal):sort==="ads"?num(y.ads)-num(x.ads):num(y.created)-num(x.created));
+  $("uc").textContent=a.length+" کاربر"+(a.length>100?" (۱۰۰ مورد اول نمایش داده می‌شود)":"");
+  const l=$("ul");l.innerHTML="";
+  a.slice(0,100).forEach(u=>{
+    const c=el("div","card urow row");
+    const g=el("div","grow");g.append(el("b","",uname(u)),el("br"),el("small","mu",u.id+(u.active?" · فعال":"")+" · تبلیغ "+num(u.ads)));
+    c.append(el("div","av",(u.name||"?").charAt(0).toUpperCase()),g,el("b","",money(u.bal)));
+    c.onclick=()=>openUser(u.id);l.append(c);
+  });
+}
+async function openUser(uid){
+  cur=uid;$("md").hidden=false;
+  try{FR[uid]=(await get(ref(db,"refs/"+uid))).val()||{}}catch(e){FR[uid]={}}
+  drawUser();
+}
+const closeUser=()=>{cur=null;$("md").hidden=true};
+$("md").onclick=e=>{if(e.target===$("md"))closeUser()};
+function kv(k,v,cp){const r=el("div","kv");r.append(el("span","mu",k));const s=el("span","",v==null||v===""?"—":String(v));if(cp)s.onclick=()=>copy(String(v));r.append(s);return r}
+function drawUser(){
+  const u=US[cur]||{},box=$("mdc");box.innerHTML="";
+  const top=el("div","row");
+  top.append(el("div","av",(u.name||"?").charAt(0).toUpperCase()),(()=>{const g=el("div","grow");g.append(el("b","",uname(u)),el("br"),el("small","mu",cur));return g})(),btn("✕","ghost",closeUser));
+  box.append(top,el("div","big",money(u.bal)));
+  box.append(kv("شناسه (لمس برای کپی)",cur,true),kv("تاریخ ساخت",when(u.created)),kv("زبان",u.lang),kv("دعوت‌کننده (لمس برای کپی)",u.refBy,true),kv("وضعیت",u.active?"فعال":"غیرفعال"),kv("تبلیغ کل",num(u.ads)),kv("تبلیغ امروز",num(u.adsToday)+" ("+(u.adsDay||"—")+")"),kv("تسک‌های انجام‌شده",Object.keys(u.tasks||{}).join("، ")||"—"),kv("درآمد دعوت",money(u.refEarn)));
+  const a=el("div","card");a.style.marginTop="12px";
+  a.append(el("b","","تغییر موجودی"));
+  const inp=el("input");inp.id="adj";inp.type="number";inp.step="0.0001";inp.placeholder="مبلغ (دلار)";inp.style.cssText="margin:8px 0;direction:ltr";
+  const ac=el("div","acts");
+  ac.append(btn("➕ افزودن","ok",()=>guard(()=>adj("add"))),btn("➖ کم کردن","bad",()=>guard(()=>adj("sub"))),btn("تنظیم دقیق","ghost",()=>guard(()=>adj("set"))));
+  a.append(inp,ac);box.append(a);
+  const fr=Object.entries(FR[cur]||{});
+  box.append(el("h4","","دوستان دعوت‌شده ("+fr.length+")"));
+  if(!fr.length)box.append(el("p","mu","ندارد."));
+  fr.forEach(([id,x])=>{const r=el("div","kv");r.append(el("span","",((x&&x.name)||"—")+" · "+id),el("span","",x&&x.active?"فعال":"غیرفعال"));r.onclick=()=>openUser(id);r.style.cursor="pointer";box.append(r)});
+  const mine=wds().filter(x=>x.uid===cur);
+  box.append(el("h4","","برداشت‌ها ("+mine.length+")"));
+  if(!mine.length)box.append(el("p","mu","ندارد."));
+  mine.forEach(x=>{const r=el("div","kv");r.append(el("span","",money(x.amt)+" · "+when(x.at)),el("span","",ST[x.status]||"؟"));box.append(r)});
+}
+async function adj(mode){
+  const v=parseFloat($("adj").value);
+  if(isNaN(v)||v<0)return toast("مبلغ نامعتبر");
+  if(!confirm((mode==="add"?"افزودن ":mode==="sub"?"کم کردن ":"تنظیم موجودی روی ")+money(v)+" ؟"))return;
+  let before=0,after=0;
+  await runTransaction(ref(db,`users/${cur}/bal`),b=>{before=num(b);let n=mode==="add"?before+v:mode==="sub"?before-v:v;if(n<0)n=0;after=+n.toFixed(6);return after});
+  log("balance",cur,{mode,v,before,after});toast("موجودی: "+money(after));
+}
+</script>
+</body>
+</html>
